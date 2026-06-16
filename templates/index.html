@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigQuery Release Pulse - Stay Updated</title>
+    <meta name="description" content="A premium real-time dashboard for tracking Google Cloud BigQuery release notes and updates. Select updates and tweet them easily.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+    <!-- Decorative background elements -->
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+    <div class="bg-grid"></div>
+
+    <div class="container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-main">
+                <div class="logo-area">
+                    <div class="logo-icon">
+                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M19 3H5C3.9 3 3 3.9 3 5V19C3 20.1 3.9 21 5 21H19C20.1 21 21 20.1 21 19V5C21 3.9 20.1 3 19 3ZM19 19H5V5H19V19Z" fill="currentColor"/>
+                            <path d="M12 6C8.69 6 6 8.69 6 12C6 15.31 8.69 18 12 18C15.31 18 18 15.31 18 12C18 8.69 15.31 6 12 6ZM12 16C9.79 16 8 14.21 8 12C8 9.79 9.79 8 12 8C14.21 8 16 9.79 16 12C16 14.21 14.21 16 12 16Z" fill="currentColor"/>
+                            <path d="M12 9V12.5L14.5 14L15.25 12.75L13.25 11.5V9H12Z" fill="currentColor"/>
+                        </svg>
+                    </div>
+                    <div class="logo-text">
+                        <h1>BigQuery <span>Release Pulse</span></h1>
+                        <p class="subtitle">Real-time update monitor & sharing deck</p>
+                    </div>
+                </div>
+                
+                <div class="header-actions">
+                    <div class="sync-status">
+                        <span class="status-indicator online"></span>
+                        <span id="sync-text">Loading feed...</span>
+                    </div>
+                    <button id="refresh-btn" class="btn btn-primary" title="Fetch latest release notes">
+                        <svg id="refresh-spinner" class="icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M17.65 6.35C16.2 4.9 14.21 4 12 4C7.58 4 4.01 7.58 4.01 12C4.01 16.42 7.58 20 12 20C15.73 20 18.84 17.45 19.73 14H17.65C16.83 16.33 14.61 18 12 18C8.69 18 6 15.31 6 12C6 8.69 8.69 6 12 6C13.66 6 15.14 6.69 16.22 7.78L13 11H20V4L17.65 6.35Z" fill="currentColor"/>
+                        </svg>
+                        <span>Refresh Feed</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Stats Overview Panel -->
+        <section class="stats-container card">
+            <div class="stat-item">
+                <span class="stat-value" id="stat-total">0</span>
+                <span class="stat-label">Total Updates</span>
+            </div>
+            <div class="stat-item feature">
+                <span class="stat-value" id="stat-features">0</span>
+                <span class="stat-label">Features</span>
+            </div>
+            <div class="stat-item changed">
+                <span class="stat-value" id="stat-changes">0</span>
+                <span class="stat-label">Changes</span>
+            </div>
+            <div class="stat-item issue">
+                <span class="stat-value" id="stat-issues">0</span>
+                <span class="stat-label">Issues & Bugs</span>
+            </div>
+            <div class="stat-item deprecation">
+                <span class="stat-value" id="stat-deprecations">0</span>
+                <span class="stat-label">Deprecations</span>
+            </div>
+        </section>
+
+        <!-- Filter Controls -->
+        <section class="controls-card card">
+            <div class="search-bar">
+                <svg class="search-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M15.5 14H14.71L14.43 13.73C15.44 12.56 16 11.01 16 9.5C16 5.91 13.09 3 9.5 3C5.91 3 3 5.91 3 9.5C3 13.09 5.91 16 9.5 16C11.01 16 12.56 15.44 13.73 14.43L14 14.71V15.5L19 20.49L20.49 19L15.5 14ZM9.5 14C7.01 14 5 11.99 5 9.5C5 7.01 7.01 5 9.5 5C11.99 5 14 7.01 14 9.5C14 11.99 11.99 14 9.5 14Z" fill="currentColor"/>
+                </svg>
+                <input type="text" id="search-input" placeholder="Search keywords (e.g. Gemini, partition, billing)..." autocomplete="off">
+                <button id="clear-search-btn" class="clear-btn" style="display: none;">&times;</button>
+            </div>
+            
+            <div class="filters-scroll-container">
+                <div class="filter-pills" id="category-pills">
+                    <button class="pill active" data-category="all">All Updates</button>
+                    <button class="pill" data-category="feature">Features</button>
+                    <button class="pill" data-category="changed">Changes</button>
+                    <button class="pill" data-category="issue">Issues</button>
+                    <button class="pill" data-category="deprecation">Deprecations</button>
+                    <button class="pill" data-category="announcement">Announcements</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Releases Grid -->
+        <main class="releases-feed" id="releases-container">
+            <!-- Skeleton cards (shown on load) -->
+            <div class="skeleton-card">
+                <div class="skeleton-header">
+                    <div class="skeleton-pill"></div>
+                    <div class="skeleton-date"></div>
+                </div>
+                <div class="skeleton-line width-90"></div>
+                <div class="skeleton-line width-100"></div>
+                <div class="skeleton-line width-60"></div>
+                <div class="skeleton-footer">
+                    <div class="skeleton-btn"></div>
+                    <div class="skeleton-btn"></div>
+                </div>
+            </div>
+            <div class="skeleton-card">
+                <div class="skeleton-header">
+                    <div class="skeleton-pill"></div>
+                    <div class="skeleton-date"></div>
+                </div>
+                <div class="skeleton-line width-100"></div>
+                <div class="skeleton-line width-80"></div>
+                <div class="skeleton-line width-90"></div>
+                <div class="skeleton-footer">
+                    <div class="skeleton-btn"></div>
+                    <div class="skeleton-btn"></div>
+                </div>
+            </div>
+            <div class="skeleton-card">
+                <div class="skeleton-header">
+                    <div class="skeleton-pill"></div>
+                    <div class="skeleton-date"></div>
+                </div>
+                <div class="skeleton-line width-90"></div>
+                <div class="skeleton-line width-100"></div>
+                <div class="skeleton-line width-40"></div>
+                <div class="skeleton-footer">
+                    <div class="skeleton-btn"></div>
+                    <div class="skeleton-btn"></div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer-bar">
+            <p>BigQuery Release Pulse &bull; Created with Python Flask, Vanilla JS & CSS</p>
+            <p>Data fetched from <a href="https://docs.cloud.google.com/feeds/bigquery-release-notes.xml" target="_blank" rel="noopener noreferrer">GCP Feed XML</a></p>
+        </footer>
+    </div>
+
+    <!-- Tweet Modal Composer -->
+    <div class="modal-overlay" id="tweet-modal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Compose Tweet</h3>
+                <button class="close-modal-btn" id="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="tweet-preview-header">
+                    <div class="avatar-stub">BQ</div>
+                    <div>
+                        <div class="avatar-name">BigQuery Updates</div>
+                        <div class="avatar-handle">@BigQueryPulse</div>
+                    </div>
+                </div>
+                <div class="textarea-container">
+                    <textarea id="tweet-textarea" maxlength="280" placeholder="What's happening?"></textarea>
+                    <div class="textarea-badge" id="char-limit-badge">280</div>
+                </div>
+                <div class="modal-info">
+                    <svg viewBox="0 0 24 24" fill="none" class="info-icon" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM13 17H11V11H13V17ZM13 9H11V7H13V9Z" fill="currentColor"/>
+                    </svg>
+                    <span>Texts over 280 characters are automatically truncated to fit standard X/Twitter limits. You can edit before publishing.</span>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <span class="char-counter" id="char-counter">0 / 280</span>
+                <div class="modal-buttons">
+                    <button class="btn btn-secondary" id="cancel-tweet-btn">Cancel</button>
+                    <button class="btn btn-tweet" id="publish-tweet-btn">
+                        <svg viewBox="0 0 24 24" class="btn-icon" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                        </svg>
+                        Tweet
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div class="toast" id="toast-notification">Copied to clipboard!</div>
+
+    <!-- Javascript -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
